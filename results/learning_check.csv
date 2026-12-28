@@ -2,3 +2,7 @@ name,seed,episodes,initial,final,solved,normalized,bc_normalized,verdict,basis,w
 A3C_CartPole,1,325,12.969,222.41,False,,,learns,gain +209.44,101.4
 A3C_MountainCar,1,368,-200.0,-200.0,False,,,needs tuning (2027),gain +0.00,142.1
 A3C_MountainCarContinuous,1,76,28.976,5.87,False,,,needs tuning (2027),gain -23.11,143.6
+CPO_CartPole,1,405,24.575,309.53,False,,,learns,"gain +284.95, cost 0.0 -> 0.075 (limit 10)",46.8
+CPO_HalfCheetah,1,250,-145.569,874.519,False,,,learns,"gain +1020.09, cost 0.0 -> 6.2 (limit 25)",216.9
+Lagrangian_PPO_CartPole,1,263,25.577,436.64,False,,,learns,"gain +411.06, cost 0.0 -> 0.0 (limit 10)",60.6
+Lagrangian_PPO_HalfCheetah,1,250,-116.854,1045.586,False,,,learns,"gain +1162.44, cost 0.0 -> 9.16 (limit 25)",268.6

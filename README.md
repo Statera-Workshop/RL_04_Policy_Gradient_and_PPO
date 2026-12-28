@@ -20,8 +20,20 @@ Model information in this README is generated from the working-group model list 
 | F08 | PPO | F07 (F03) → clipped surrogate + GAE | [CartPole](CartPole/F08_PPO.py)<br>[FrozenLake](FrozenLake/F08_PPO.py)<br>[HalfCheetah](HalfCheetah/F08_PPO.py)<br>[InvertedPendulum](InvertedPendulum/F08_PPO.py)<br>[MountainCar](MountainCar/F08_PPO.py)<br>[MountainCarContinuous](MountainCarContinuous/F08_PPO.py) | Done | F-46, F(Gym)-02, F(PG)-07 | V30 02_06 |
 | G01 | ICM-PPO | F08 → curiosity bonus from forward/inverse model error | [MountainCar](MountainCar/G01_ICM_PPO.py)<br>[MountainCarContinuous](MountainCarContinuous/G01_ICM_PPO.py) | Done | G-01 | V30 02_07 |
 | G02 | PPO-RND | F08 → random network distillation bonus | [MountainCar](MountainCar/G02_PPO_RND.py)<br>[MountainCarContinuous](MountainCarContinuous/G02_PPO_RND.py) | Done | G-02 | V30 02_07 |
+| F16 | ACKTR | F03 → K-FAC natural gradient with a trust-region step size | planned: MountainCarCont, CartPole | Planned |  | V30 02_05 |
+| F17 | ACER | F03 → off-policy actor-critic with Retrace, truncated importance sampling and bias correction | planned: CartPole | Planned |  | V30 02_03 |
+| F18 | PPG (Phasic Policy Gradient) | F08 → PPO policy phase + auxiliary value-distillation phase | planned: MountainCarCont, CartPole | Planned |  | V30 02_06 |
+| T01 | RLHF (reward model + PPO) | F08 → Bradley-Terry reward model from preferences + KL-regularized PPO | planned: CartPole | Planned |  | - |
+| T02 | DPO | T01 → direct preference optimization without a reward model | planned: CartPole | Planned |  | - |
+| T03 | GRPO | F08 → group-relative advantages, critic-free PPO | planned: CartPole | Planned |  | - |
+| U01 | CPO | F07 → constrained policy optimization (trust region with a linearized cost limit) | [CartPole](CartPole/U01_CPO.py)<br>[HalfCheetah](HalfCheetah/U01_CPO.py) | Planned |  | V30 02_05 |
+| U02 | Lagrangian PPO | F08 → PPO with a Lagrange multiplier on the expected cost | [CartPole](CartPole/U02_Lagrangian_PPO.py)<br>[HalfCheetah](HalfCheetah/U02_Lagrangian_PPO.py) | Planned |  | V30 02_06 |
+| V01 | REPS | - → relative entropy policy search | planned: MountainCarCont, InvertedPendulum | Planned |  | V30 02_05 |
+| V02 | PoWER | - → policy learning by weighting exploration with returns | planned: MountainCarCont, InvertedPendulum | Planned |  | V30 02_05 |
+| V03 | PI2 (Policy Improvement with Path Integrals) | - → path-integral policy improvement | planned: MountainCarCont, InvertedPendulum | Planned |  | V30 02_05 |
+| V04 | GP Bayesian Optimization | - → Gaussian-process Bayesian optimization of policy parameters | planned: MountainCarCont, InvertedPendulum | Planned |  | V30 02_05 |
 
-10 of 10 models have code.
+12 of 22 models have code.
 
 ## Results (report seeds 10-14)
 
@@ -79,8 +91,12 @@ A quick check that each model learns at all; not a benchmark result. Full tuning
 | A3C_CartPole | 1 | 12.969 | 222.41 | learns | gain +209.44 |
 | A3C_MountainCar | 1 | -200.0 | -200.0 | needs tuning (2027) | gain +0.00 |
 | A3C_MountainCarContinuous | 1 | 28.976 | 5.87 | needs tuning (2027) | gain -23.11 |
+| CPO_CartPole | 1 | 24.575 | 309.53 | learns | gain +284.95, cost 0.0 -> 0.075 (limit 10) |
+| CPO_HalfCheetah | 1 | -145.569 | 874.519 | learns | gain +1020.09, cost 0.0 -> 6.2 (limit 25) |
+| Lagrangian_PPO_CartPole | 1 | 25.577 | 436.64 | learns | gain +411.06, cost 0.0 -> 0.0 (limit 10) |
+| Lagrangian_PPO_HalfCheetah | 1 | -116.854 | 1045.586 | learns | gain +1162.44, cost 0.0 -> 9.16 (limit 25) |
 
-1 of 3 runs learn. Source: results/learning_check.csv
+5 of 7 runs learn. Source: results/learning_check.csv
 
 ## How to run (Windows 10, Anaconda Prompt)
 
@@ -99,6 +115,7 @@ Each run writes `runs/<Algorithm>_<Environment>/seed<k>/` (`summary.json`, a CSV
 - Only `terminated` ends the bootstrap target; time-limit truncation (`truncated`) bootstraps. The seed is given at the first reset only.
 - Judgment: 100-episode moving average of training returns >= the Gymnasium `reward_threshold` (FrozenLake uses `is_slippery=False`).
 - The files are generated from shared blocks by `tools/build_single.py` in WG-RL-13; edit the generator, not the files.
+- Safe RL (track U): the cost is 1 per step when the HalfCheetah forward velocity exceeds 3.2096 m/s (the Safety-Gymnasium HalfCheetahVelocity limit; cost limit 25 per 1,000-step episode) or, on CartPole, when |cart position| > 0.5 (limit 10 per episode). summary.json adds final_cost (mean episode cost of the last 10% of episodes) and cost_limit; the learning check also requires final_cost ≤ 1.2 × the limit. CPO (U01) solves the linearized constrained trust-region step (recovery step when infeasible) with a backtracking line search; Lagrangian PPO (U02) uses the advantage (Â_r − λÂ_c)/(1 + λ) with λ updated by Adam once per rollout. Both use observation normalization and run on the CPU.
 
 ## Pseudocode
 
@@ -337,6 +354,40 @@ while total_step < num_steps do
         Update the predictor f̂ on ‖f̂(s') − f(s')‖²   ◀
     end for;  clear the rollout storage
 end while
+```
+
+### U01 CPO
+
+Parent: F07 · Change: constrained policy optimization (trust region with a linearized cost limit)
+
+```text
+Input  : policy π_θ(a | s), reward value V_r(s), cost value V_c(s); cost c_t per step, cost limit d per episode   ◀
+Parameters : rollout length L, trust region δ, CG iterations, damping, line-search steps, γ, GAE λ   ◀
+for each iteration do
+    Collect L steps with π_θ: (s, a, r, c, s'); J_c ← mean episode cost   ◀
+    GAE advantages Â_r, Â_c and value targets   ◀
+    g ← ∇ E[ρ Â_r],  b ← ∇ (1 − γ) E[ρ Â_c],  c ← (J_c − d) / T,  H = Fisher (Hessian of the KL)   ◀
+    x ← argmax gᵀx  s.t.  c + bᵀx ≤ 0,  ½ xᵀHx ≤ δ  (dual solution with H⁻¹g, H⁻¹b by CG);   ◀
+        if infeasible: recovery step x ← −√(2δ / bᵀH⁻¹b) H⁻¹b
+    Backtrack θ + βᵏ x until KL ≤ δ, surrogate cost within the limit and the reward surrogate does not drop   ◀
+    Fit V_r and V_c to their targets
+end for
+```
+
+### U02 Lagrangian PPO
+
+Parent: F08 · Change: PPO with a Lagrange multiplier on the expected cost
+
+```text
+Input  : policy π_θ(a | s), reward value V_r(s), cost value V_c(s); cost c_t per step, cost limit d per episode   ◀
+Parameters : rollout length L, epochs, minibatch, clip ε, γ, GAE λ, multiplier λ ≥ 0 and its step α_λ   ◀
+for each iteration do
+    Collect L steps with π_θ: (s, a, r, c, s'); J_c ← mean episode cost   ◀
+    GAE advantages Â_r, Â_c and value targets   ◀
+    λ ← max(0, λ + α_λ (J_c − d))   ◀
+    PPO clipped update on the advantage (Â_r − λ Â_c) / (1 + λ)   ◀
+    Fit V_r and V_c to their targets
+end for
 ```
 
 ## Sources
