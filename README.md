@@ -50,6 +50,8 @@ Model information in this README is generated from the working-group model list 
 | Actor_Critic_FrozenLake | 5 | 5/5 | 268 | 0.968 | - |
 | Actor_Critic_MountainCar | 5 | 0/5 | - | -200.000 | - |
 | Actor_Critic_MountainCarContinuous | 5 | 0/5 | - | -5.378 | - |
+| CPO_CartPole | 5 | 5/5 | 623 | 500.000 | - |
+| CPO_HalfCheetah | 5 | 0/5 | - | 2350.526 | - |
 | GAE_CartPole | 5 | 5/5 | 720 | 486.600 | - |
 | GAE_FrozenLake | 5 | 5/5 | 1666 | 0.990 | - |
 | GAE_HalfCheetah | 5 | 0/5 | - | 684.091 | - |
@@ -57,6 +59,8 @@ Model information in this README is generated from the working-group model list 
 | GAE_MountainCarContinuous | 5 | 5/5 | 501 | 92.068 | - |
 | ICM_PPO_MountainCar | 5 | 5/5 | 1328 | -102.690 | - |
 | ICM_PPO_MountainCarContinuous | 5 | 3/5 | 137 | 56.380 | - |
+| Lagrangian_PPO_CartPole | 5 | 5/5 | 349 | 500.000 | - |
+| Lagrangian_PPO_HalfCheetah | 5 | 0/5 | - | 2682.545 | - |
 | PPO_CartPole | 5 | 5/5 | 382 | 500.000 | - |
 | PPO_FrozenLake | 5 | 5/5 | 603 | 0.912 | - |
 | PPO_HalfCheetah | 5 | 0/5 | - | 1672.101 | - |
