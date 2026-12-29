@@ -4,5 +4,13 @@ A3C_MountainCar,1,368,-200.0,-200.0,False,,,needs tuning (2027),gain +0.00,142.1
 A3C_MountainCarContinuous,1,76,28.976,5.87,False,,,needs tuning (2027),gain -23.11,143.6
 CPO_CartPole,1,405,24.575,309.53,False,,,learns,"gain +284.95, cost 0.0 -> 0.075 (limit 10)",46.8
 CPO_HalfCheetah,1,250,-145.569,874.519,False,,,learns,"gain +1020.09, cost 0.0 -> 6.2 (limit 25)",216.9
+GP_BO_InvertedPendulum,1,358,55.829,399.88,False,,,learns,gain +344.05,192.0
+GP_BO_MountainCarContinuous,1,186,-3.201,51.377,False,,,learns,gain +54.58,159.8
 Lagrangian_PPO_CartPole,1,263,25.577,436.64,False,,,learns,"gain +411.06, cost 0.0 -> 0.0 (limit 10)",60.6
 Lagrangian_PPO_HalfCheetah,1,250,-116.854,1045.586,False,,,learns,"gain +1162.44, cost 0.0 -> 9.16 (limit 25)",268.6
+PI2_InvertedPendulum,1,4,800.5,800.5,False,,,needs tuning (2027),gain +0.00,2.2
+PI2_MountainCarContinuous,1,5,95.497,95.497,False,,,needs tuning (2027),gain +0.00,1.0
+PoWER_InvertedPendulum,1,16,333.8,683.438,False,,,learns,gain +349.64,2.2
+PoWER_MountainCarContinuous,1,9,94.386,95.966,False,,,needs tuning (2027),gain +1.58,0.6
+REPS_InvertedPendulum,1,4,730.0,730.0,False,,,needs tuning (2027),gain +0.00,2.2
+REPS_MountainCarContinuous,1,5,95.337,95.337,False,,,needs tuning (2027),gain +0.00,0.6

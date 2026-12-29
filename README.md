@@ -28,12 +28,12 @@ Model information in this README is generated from the working-group model list 
 | T03 | GRPO | F08 → group-relative advantages, critic-free PPO | planned: CartPole | Planned |  | - |
 | U01 | CPO | F07 → constrained policy optimization (trust region with a linearized cost limit) | [CartPole](CartPole/U01_CPO.py)<br>[HalfCheetah](HalfCheetah/U01_CPO.py) | Planned |  | V30 02_05 |
 | U02 | Lagrangian PPO | F08 → PPO with a Lagrange multiplier on the expected cost | [CartPole](CartPole/U02_Lagrangian_PPO.py)<br>[HalfCheetah](HalfCheetah/U02_Lagrangian_PPO.py) | Planned |  | V30 02_06 |
-| V01 | REPS | - → relative entropy policy search | planned: MountainCarCont, InvertedPendulum | Planned |  | V30 02_05 |
-| V02 | PoWER | - → policy learning by weighting exploration with returns | planned: MountainCarCont, InvertedPendulum | Planned |  | V30 02_05 |
-| V03 | PI2 (Policy Improvement with Path Integrals) | - → path-integral policy improvement | planned: MountainCarCont, InvertedPendulum | Planned |  | V30 02_05 |
-| V04 | GP Bayesian Optimization | - → Gaussian-process Bayesian optimization of policy parameters | planned: MountainCarCont, InvertedPendulum | Planned |  | V30 02_05 |
+| V01 | REPS | - → relative entropy policy search | [InvertedPendulum](InvertedPendulum/V01_REPS.py)<br>[MountainCarContinuous](MountainCarContinuous/V01_REPS.py) | Planned |  | V30 02_05 |
+| V02 | PoWER | - → policy learning by weighting exploration with returns | [InvertedPendulum](InvertedPendulum/V02_PoWER.py)<br>[MountainCarContinuous](MountainCarContinuous/V02_PoWER.py) | Planned |  | V30 02_05 |
+| V03 | PI2 (Policy Improvement with Path Integrals) | - → path-integral policy improvement | [InvertedPendulum](InvertedPendulum/V03_PI2.py)<br>[MountainCarContinuous](MountainCarContinuous/V03_PI2.py) | Planned |  | V30 02_05 |
+| V04 | GP Bayesian Optimization | - → Gaussian-process Bayesian optimization of policy parameters | [InvertedPendulum](InvertedPendulum/V04_GP_BO.py)<br>[MountainCarContinuous](MountainCarContinuous/V04_GP_BO.py) | Planned |  | V30 02_05 |
 
-12 of 22 models have code.
+16 of 22 models have code.
 
 ## Results (report seeds 10-14)
 
@@ -97,10 +97,18 @@ A quick check that each model learns at all; not a benchmark result. Full tuning
 | A3C_MountainCarContinuous | 1 | 28.976 | 5.87 | needs tuning (2027) | gain -23.11 |
 | CPO_CartPole | 1 | 24.575 | 309.53 | learns | gain +284.95, cost 0.0 -> 0.075 (limit 10) |
 | CPO_HalfCheetah | 1 | -145.569 | 874.519 | learns | gain +1020.09, cost 0.0 -> 6.2 (limit 25) |
+| GP_BO_InvertedPendulum | 1 | 55.829 | 399.88 | learns | gain +344.05 |
+| GP_BO_MountainCarContinuous | 1 | -3.201 | 51.377 | learns | gain +54.58 |
 | Lagrangian_PPO_CartPole | 1 | 25.577 | 436.64 | learns | gain +411.06, cost 0.0 -> 0.0 (limit 10) |
 | Lagrangian_PPO_HalfCheetah | 1 | -116.854 | 1045.586 | learns | gain +1162.44, cost 0.0 -> 9.16 (limit 25) |
+| PI2_InvertedPendulum | 1 | 800.5 | 800.5 | needs tuning (2027) | gain +0.00 |
+| PI2_MountainCarContinuous | 1 | 95.497 | 95.497 | needs tuning (2027) | gain +0.00 |
+| PoWER_InvertedPendulum | 1 | 333.8 | 683.438 | learns | gain +349.64 |
+| PoWER_MountainCarContinuous | 1 | 94.386 | 95.966 | needs tuning (2027) | gain +1.58 |
+| REPS_InvertedPendulum | 1 | 730.0 | 730.0 | needs tuning (2027) | gain +0.00 |
+| REPS_MountainCarContinuous | 1 | 95.337 | 95.337 | needs tuning (2027) | gain +0.00 |
 
-5 of 7 runs learn. Source: results/learning_check.csv
+8 of 15 runs learn. Source: results/learning_check.csv
 
 ## How to run (Windows 10, Anaconda Prompt)
 
@@ -120,6 +128,7 @@ Each run writes `runs/<Algorithm>_<Environment>/seed<k>/` (`summary.json`, a CSV
 - Judgment: 100-episode moving average of training returns >= the Gymnasium `reward_threshold` (FrozenLake uses `is_slippery=False`).
 - The files are generated from shared blocks by `tools/build_single.py` in WG-RL-13; edit the generator, not the files.
 - Safe RL (track U): the cost is 1 per step when the HalfCheetah forward velocity exceeds 3.2096 m/s (the Safety-Gymnasium HalfCheetahVelocity limit; cost limit 25 per 1,000-step episode) or, on CartPole, when |cart position| > 0.5 (limit 10 per episode). summary.json adds final_cost (mean episode cost of the last 10% of episodes) and cost_limit; the learning check also requires final_cost ≤ 1.2 × the limit. CPO (U01) solves the linearized constrained trust-region step (recovery step when infeasible) with a backtracking line search; Lagrangian PPO (U02) uses the advantage (Â_r − λÂ_c)/(1 + λ) with λ updated by Adam once per rollout. Both use observation normalization and run on the CPU.
+- Policy search with few trials (track V: REPS, PoWER, PI², GP-BO) searches the parameters θ of a small policy (InvertedPendulum a = clip(θᵀs, ±3), MountainCarContinuous a = tanh(θᵀ[x, 10v, 1])) with numpy on the CPU. REPS, PoWER and PI² sample θ from a Gaussian search distribution and record one evaluation episode of the mean θ per iteration; GP-BO records every evaluated θ. PoWER explores in parameter space (the original perturbs actions per step) and PI² is the episodic black-box form with covariance adaptation (PI²-CMA).
 
 ## Pseudocode
 
@@ -391,6 +400,65 @@ for each iteration do
     λ ← max(0, λ + α_λ (J_c − d))   ◀
     PPO clipped update on the advantage (Â_r − λ Â_c) / (1 + λ)   ◀
     Fit V_r and V_c to their targets
+end for
+```
+
+### V01 REPS
+
+Parent: - · Change: relative entropy policy search
+
+```text
+Input  : parametric policy π_θ (IP: a = clip(θᵀs), MCC: a = tanh(θᵀφ(s))), search distribution N(μ, Σ) over θ   ◀
+Parameters : samples N per iteration, KL bound ε, initial σ
+for each iteration do
+    Sample θ_i ~ N(μ, Σ), i = 1 … N; run one episode each → returns R_i
+    η ← argmin_η ηε + η log (1/N) Σ exp(R_i / η);  w_i ∝ exp(R_i / η)   ◀
+    μ ← Σ w_i θ_i,  Σ ← Σ w_i (θ_i − μ)(θ_i − μ)ᵀ   (weighted maximum likelihood)   ◀
+    Run one evaluation episode with θ = μ (recorded)
+end for
+```
+
+### V02 PoWER
+
+Parent: - · Change: policy learning by weighting exploration with returns
+
+```text
+Input  : parametric policy π_θ (IP: a = clip(θᵀs), MCC: a = tanh(θᵀφ(s))), search distribution N(μ, Σ) over θ   ◀
+Parameters : samples N per iteration, kept rollouts k, σ decay, return transform β
+for each iteration do
+    Sample θ_i ~ N(μ, Σ), i = 1 … N; run one episode each → returns R_i
+    Keep the k best (θ, R) seen so far (importance sampling over past rollouts)   ◀
+    μ ← μ + Σ_j (θ_j − μ) Q_j / Σ_j Q_j,  Q_j = exp(β (R_j − max R) / std R)   ◀
+    σ ← max(σ · decay, σ_min)   ◀
+    Run one evaluation episode with θ = μ (recorded)
+end for
+```
+
+### V03 PI2 (Policy Improvement with Path Integrals)
+
+Parent: - · Change: path-integral policy improvement
+
+```text
+Input  : parametric policy π_θ (IP: a = clip(θᵀs), MCC: a = tanh(θᵀφ(s))), search distribution N(μ, Σ) over θ   ◀
+Parameters : samples N per iteration, temperature h, covariance learning rate
+for each iteration do
+    Sample θ_i ~ N(μ, Σ), i = 1 … N; run one episode each → returns R_i
+    S_i = −R_i;  P_i ∝ exp(−h (S_i − min S) / (max S − min S))   ◀
+    μ ← Σ P_i θ_i;  Σ ← (1 − c) Σ + c Σ P_i (θ_i − μ_old)(θ_i − μ_old)ᵀ   (PI²-CMA)   ◀
+    Run one evaluation episode with θ = μ (recorded)
+end for
+```
+
+### V04 GP Bayesian Optimization
+
+Parent: - · Change: Gaussian-process Bayesian optimization of policy parameters
+
+```text
+Input  : parametric policy π_θ, Gaussian process R(θ) ~ GP(m, k_SE) over episode returns   ◀
+Parameters : initial random evaluations, candidates per step, box |θ| ≤ B
+for each evaluation do
+    θ ← argmax EI(θ) over random candidates and perturbations of the best θ (random θ at first)   ◀
+    Run one episode with θ (recorded), add (θ, R) to the data and refit the GP   ◀
 end for
 ```
 
