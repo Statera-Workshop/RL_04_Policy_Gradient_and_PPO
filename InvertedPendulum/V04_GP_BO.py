@@ -15,8 +15,8 @@ Pseudocode — GP-BO   (◀ = 기준 알고리즘 대비 바뀐 줄, 들여쓰�
 Input  : parametric policy π_θ, Gaussian process R(θ) ~ GP(m, k_SE) over episode returns   ◀
 Parameters : initial random evaluations, candidates per step, box |θ| ≤ B
 for each evaluation do
-    θ ← argmax EI(θ) over random candidates and perturbations of the best θ (random θ at first)   ◀
-    Run one episode with θ (recorded), add (θ, R) to the data and refit the GP   ◀
+    θ ← argmax EI(θ) over random candidates and perturbations of the best θ (random θ at first; after 400 evaluations the best θ)   ◀
+    Run one episode with θ (recorded), add (θ, R) to the data and refit the GP (at most 200 points: 100 best + 100 most recent)   ◀
 end for
 """
 
@@ -43,7 +43,8 @@ ENV_KWARGS = {}
 # 하이퍼파라미터 (total_steps = 환경 step 예산, warm-up 포함)
 CFG = dict(
     log_every=5, max_episode=1000, n_init=10, n_cand=2000,
-    box=10.0, total_steps=200000, sigma0=1.0,
+    box=10.0, max_data=200, max_evals=400, total_steps=200000,
+    sigma0=1.0,
 )
 
 # ======================================================================
@@ -244,23 +245,33 @@ def train(seed, total_steps, out_dir, device, name):
     while step < total_steps:
         it += 1
         budget = cfg["max_episode"]
-        # [PC] θ ← argmax EI(θ) over random candidates and perturbations of the best θ (random θ at first)
+        # [PC] θ ← argmax EI(θ) over random candidates and perturbations of the best θ (random θ at first; after 400 evaluations the best θ)
         if len(X) < cfg["n_init"]:
             th = rng.uniform(lo, hi, d)
+        elif len(X) >= cfg["max_evals"]:
+            # rl37: 평가 횟수 상한 뒤에는 지금까지 최선 θ만 실행 (짧게 실패하는 episode가 많으면 평가가 수만 번이 됨: rl35 IP)
+            th = best_theta
         else:
+            # rl37: GP 자료 상한 (최고 반환 절반 + 최근 절반). 상한이 없으면 n³ 비용으로 PC에서 수 시간~하루 (rl35 MCC 정지)
+            Xa, Ya = np.asarray(X), np.asarray(Y)
+            if len(Ya) > cfg["max_data"]:
+                h = cfg["max_data"] // 2
+                keep = np.unique(np.concatenate([np.argsort(-Ya)[:h], np.arange(len(Ya) - h, len(Ya))]))
+                Xa, Ya = Xa[keep], Ya[keep]
             gp = GP()
-            gp.fit(np.asarray(X) / cfg["box"], np.asarray(Y))
+            gp.fit(Xa / cfg["box"], Ya)
             C = np.vstack([rng.uniform(lo, hi, (cfg["n_cand"], d)),
-                           np.asarray(X)[int(np.argmax(Y))] + rng.normal(0, 0.1 * cfg["box"], (cfg["n_cand"], d))])
+                           Xa[int(np.argmax(Ya))] + rng.normal(0, 0.1 * cfg["box"], (cfg["n_cand"], d))])
             C = np.clip(C, lo, hi)
             m, s = gp.predict(C / cfg["box"])
-            th = C[int(np.argmax(expected_improvement(m, s, max(Y))))]
-        # [PC] Run one episode with θ (recorded), add (θ, R) to the data and refit the GP
+            th = C[int(np.argmax(expected_improvement(m, s, Ya.max())))]
+        # [PC] Run one episode with θ (recorded), add (θ, R) to the data and refit the GP (at most 200 points: 100 best + 100 most recent)
         R, n, term, r = rollout(env, th, min(budget, total_steps - step))
         step += n
-        X.append(th), Y.append(R)
+        if len(X) < cfg["max_evals"]:
+            X.append(th), Y.append(R)
         rec.episode(step, R, n, is_success(term, r))
-        mu = np.asarray(X)[int(np.argmax(Y))]
+        mu = best_theta = np.asarray(X)[int(np.argmax(Y))]
         info = f"best={max(Y):.1f} n={len(X)}"
         if it % cfg["log_every"] == 0 or step >= total_steps:
             print(f"[{name}] iter {it} step={step} {info} ({time.time() - t0:.0f}s)", flush=True)

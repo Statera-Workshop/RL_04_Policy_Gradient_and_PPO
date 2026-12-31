@@ -57,10 +57,14 @@ Model information in this README is generated from the working-group model list 
 | GAE_HalfCheetah | 5 | 0/5 | - | 684.091 | - |
 | GAE_InvertedPendulum | 5 | 5/5 | 2027 | 905.602 | - |
 | GAE_MountainCarContinuous | 5 | 5/5 | 501 | 92.068 | - |
+| GP_BO_InvertedPendulum | 5 | 5/5 | 494 | 994.352 | - |
+| GP_BO_MountainCarContinuous | 5 | 5/5 | 492 | 93.219 | - |
 | ICM_PPO_MountainCar | 5 | 5/5 | 1328 | -102.690 | - |
 | ICM_PPO_MountainCarContinuous | 5 | 3/5 | 137 | 56.380 | - |
 | Lagrangian_PPO_CartPole | 5 | 5/5 | 349 | 500.000 | - |
 | Lagrangian_PPO_HalfCheetah | 5 | 0/5 | - | 2682.545 | - |
+| PI2_InvertedPendulum | 5 | 0/5 | - | 776.659 | - |
+| PI2_MountainCarContinuous | 5 | 0/5 | - | 95.300 | - |
 | PPO_CartPole | 5 | 5/5 | 382 | 500.000 | - |
 | PPO_FrozenLake | 5 | 5/5 | 603 | 0.912 | - |
 | PPO_HalfCheetah | 5 | 0/5 | - | 1672.101 | - |
@@ -69,10 +73,14 @@ Model information in this README is generated from the working-group model list 
 | PPO_MountainCarContinuous | 5 | 3/5 | 140 | 55.734 | - |
 | PPO_RND_MountainCar | 5 | 5/5 | 1829 | -110.702 | - |
 | PPO_RND_MountainCarContinuous | 5 | 3/5 | 148 | 50.616 | - |
+| PoWER_InvertedPendulum | 5 | 0/5 | - | 729.231 | - |
+| PoWER_MountainCarContinuous | 5 | 0/5 | - | 90.786 | - |
 | REINFORCE_CartPole | 5 | 5/5 | 560 | 488.324 | - |
 | REINFORCE_FrozenLake | 5 | 5/5 | 415 | 0.992 | - |
 | REINFORCE_MountainCar | 5 | 0/5 | - | -200.000 | - |
 | REINFORCE_MountainCarContinuous | 5 | 4/5 | 982 | 90.404 | - |
+| REPS_InvertedPendulum | 5 | 0/5 | - | 687.280 | - |
+| REPS_MountainCarContinuous | 5 | 0/5 | - | 83.979 | - |
 | TNPG_CartPole | 5 | 5/5 | 413 | 500.000 | - |
 | TNPG_FrozenLake | 5 | 5/5 | 1377 | 1.000 | - |
 | TNPG_HalfCheetah | 5 | 0/5 | - | 990.118 | - |
@@ -457,8 +465,8 @@ Parent: - · Change: Gaussian-process Bayesian optimization of policy parameters
 Input  : parametric policy π_θ, Gaussian process R(θ) ~ GP(m, k_SE) over episode returns   ◀
 Parameters : initial random evaluations, candidates per step, box |θ| ≤ B
 for each evaluation do
-    θ ← argmax EI(θ) over random candidates and perturbations of the best θ (random θ at first)   ◀
-    Run one episode with θ (recorded), add (θ, R) to the data and refit the GP   ◀
+    θ ← argmax EI(θ) over random candidates and perturbations of the best θ (random θ at first; after 400 evaluations the best θ)   ◀
+    Run one episode with θ (recorded), add (θ, R) to the data and refit the GP (at most 200 points: 100 best + 100 most recent)   ◀
 end for
 ```
 
