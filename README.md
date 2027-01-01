@@ -105,7 +105,7 @@ A quick check that each model learns at all; not a benchmark result. Full tuning
 | A3C_MountainCarContinuous | 1 | 28.976 | 5.87 | needs tuning (2027) | gain -23.11 |
 | CPO_CartPole | 1 | 24.575 | 309.53 | learns | gain +284.95, cost 0.0 -> 0.075 (limit 10) |
 | CPO_HalfCheetah | 1 | -145.569 | 874.519 | learns | gain +1020.09, cost 0.0 -> 6.2 (limit 25) |
-| GP_BO_InvertedPendulum | 1 | 55.829 | 399.88 | learns | gain +344.05 |
+| GP_BO_InvertedPendulum | 1 | 45.152 | 391.67 | learns | gain +346.52 |
 | GP_BO_MountainCarContinuous | 1 | -3.201 | 51.377 | learns | gain +54.58 |
 | Lagrangian_PPO_CartPole | 1 | 25.577 | 436.64 | learns | gain +411.06, cost 0.0 -> 0.0 (limit 10) |
 | Lagrangian_PPO_HalfCheetah | 1 | -116.854 | 1045.586 | learns | gain +1162.44, cost 0.0 -> 9.16 (limit 25) |
